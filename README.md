@@ -9,7 +9,7 @@ Work with all the Git repositories in your Orca workspace from one sidebar. Expa
 In **Settings → Plugins → Add plugin → From a Git URL**, paste:
 
 ```text
-https://github.com/iamfaist/orca-source-control#v0.3.4
+https://github.com/iamfaist/orca-source-control#v0.3.5
 ```
 
 Review the requested access, enable the plugin, and open the branch icon in the sidebar. Requires **Orca 1.4.248 or later** and Git on Orca’s PATH.
@@ -18,7 +18,7 @@ Review the requested access, enable the plugin, and open the branch icon in the 
 <summary>Install with the Orca CLI</summary>
 
 ```sh
-orca plugin install iamfaist/orca-source-control@v0.3.4 --json
+orca plugin install iamfaist/orca-source-control@v0.3.5 --json
 ```
 
 Review the access Orca displays and run the approval command it returns. Then run `orca plugin open iamfaist.source-control --panel source-control`.
@@ -37,7 +37,7 @@ The branch name opens the checkout picker. **↓** and **↑** show how many com
 
 Click a commit to expand its changed files. Select a file to open that revision in an editor tab. Deleted files open at their last available version, and merge commits show changes against their first parent. Right-click a commit for comparison, checkout, cherry-pick, branch and tag actions.
 
-<img src="images/history.png" alt="A merge graph with a commit expanded to reveal two changed files" width="435">
+<img src="images/history.png" alt="A merge graph with a commit expanded to reveal two changed files" width="672">
 
 Choose **Auto** to follow the current branch and its upstream, **All** for every reference, or pick individual branches and tags. Drag the divider to resize the graph, double-click it to reset the split, or click **Graph** to collapse it.
 
