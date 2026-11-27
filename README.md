@@ -1,30 +1,57 @@
 # Source Control for Orca
 
-Open the branch icon in Orca’s right sidebar to see repositories under the focused local workspace. Expand a repository to browse its changes and commit graph. Click a working file to open it in Orca’s editor. Staged files open at their indexed revision. Use **+** to stage it and **−** to unstage it. Write a message and choose **Commit** to commit the index. The branch selector switches to an existing local branch.
+![Source Control with three repositories, staged files and a branching commit graph](images/cover.png)
 
-Drag the divider above **Commit graph** to resize the panes. Double-click to reset the split, or focus the divider and use the arrow keys. Select a commit to expand its changed files, then select a file to open its revision in an editor tab. A deleted file opens at its last available version. Merge commits show changes against their first parent.
+Work with all the Git repositories in your Orca workspace from one sidebar. Expand repositories independently, stage files, write a commit, and follow changes back to the commit that introduced them.
 
-Click the branch name to search and switch local branches. The down and up arrows show commits behind and ahead of the last fetched upstream. Use the arrows for Pull and Push, or the repository’s **…** menu for Fetch, branches, remotes, stashes, tags and Git output. With only unstaged changes, Commit asks before staging all files.
+## Install
 
-Click **Graph** to collapse or restore history. **Auto** shows the current branch and upstream. Choose **All** or select individual references to change the view for a repository. Right-click a commit for checkout, cherry-pick, branch, tag, comparison and copy actions.
+In **Settings → Plugins → Add plugin → From a Git URL**, paste:
 
-Use the refresh button to rescan the workspace after external Git operations. Git uses the identity and hooks already configured for each repository. The plugin requires a local Git executable on Orca’s PATH.
-
-## Install from GitHub
-
-Requires Orca 1.4.248 or later and Git. Run the following command, review the requested access, and run the approval command Orca returns.
-
-```sh
-orca plugin install iamfaist/orca-source-control@v0.3.3 --json
+```text
+https://github.com/iamfaist/orca-source-control#v0.3.4
 ```
 
-Open the panel with `orca plugin open iamfaist.source-control --panel source-control`.
+Review the requested access, enable the plugin, and open the branch icon in the sidebar. Requires **Orca 1.4.248 or later** and Git on Orca’s PATH.
 
-## Install from this folder
+<details>
+<summary>Install with the Orca CLI</summary>
 
-Run `orca plugin install . --json` here. Review the access Orca displays and run the approval command it returns. Then run `orca plugin open local.source-control --panel source-control`.
+```sh
+orca plugin install iamfaist/orca-source-control@v0.3.4 --json
+```
+
+Review the access Orca displays and run the approval command it returns. Then run `orca plugin open iamfaist.source-control --panel source-control`.
+
+</details>
+
+## Working with changes
+
+Use **+** and **−** to stage and unstage individual files. Select a working file to open it in Orca’s editor, or select a staged file to see its indexed revision. **Commit** uses the staged changes. When only unstaged changes exist, it asks before staging everything.
+
+The branch name opens the checkout picker. **↓** and **↑** show how many commits the branch is behind or ahead of its last fetched upstream. Use them to pull or push. The repository’s **…** menu also includes fetch, branches, remotes, stashes, tags and Git output.
+
+<img src="images/repositories.png" alt="Repository menu with push, checkout, fetch, branch and stash actions" width="435">
+
+## Exploring history
+
+Click a commit to expand its changed files. Select a file to open that revision in an editor tab. Deleted files open at their last available version, and merge commits show changes against their first parent. Right-click a commit for comparison, checkout, cherry-pick, branch and tag actions.
+
+<img src="images/history.png" alt="A merge graph with a commit expanded to reveal two changed files" width="435">
+
+Choose **Auto** to follow the current branch and its upstream, **All** for every reference, or pick individual branches and tags. Drag the divider to resize the graph, double-click it to reset the split, or click **Graph** to collapse it.
+
+<img src="images/references.png" alt="Graph reference picker showing Auto, All, local branches, a remote branch and a tag" width="423">
+
+## Workspace access
 
 Orca runs the plugin’s Git commands in a trusted Node worker under your OS account. The worker uses workspace read access to locate repositories and workspace write access to open editor tabs. Revision snapshots are cached under the workspace’s Git directory when available. Folder and linked-worktree workspaces use a private .orca-source-control-cache directory. For a linked worktree the plugin adds this cache to the local Git exclude file.
+
+The refresh button rescans the workspace after external Git operations. Git uses the identity and hooks configured for each repository.
+
+## Local development
+
+Run `orca plugin install . --json` here. Review the access Orca displays and run the approval command it returns. Then run `orca plugin open local.source-control --panel source-control`.
 
 ## Verify
 
