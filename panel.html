@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source Control</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="splitter.css">
+  <link rel="stylesheet" href="orca-theme.css">
+  <link rel="stylesheet" href="toolbar.css">
+  <link rel="stylesheet" href="git-menu.css">
+  <link rel="stylesheet" href="commit-menu.css">
+  <link rel="stylesheet" href="graph-tools.css">
+</head>
+<body>
+  <header><h1>Source Control</h1><button class="icon" id="refresh" aria-label="Refresh repositories" title="Refresh repositories"></button></header>
+  <div id="error" class="error" role="alert" hidden></div>
+  <main id="repos" aria-label="Repositories"><div class="empty">Loading repositories…</div></main>
+  <div id="splitter" role="separator" aria-label="Resize commit graph" aria-orientation="horizontal" aria-controls="history" tabindex="0" hidden></div>
+  <section id="history" aria-label="Commit graph" hidden>
+    <div class="history-head"><button type="button" id="graph-toggle" aria-expanded="true" aria-controls="graph" title="Collapse commit graph">Graph</button><select id="history-repo" aria-label="Graph repository" title="Select repository"></select><button type="button" id="graph-filter" title="Choose branches for the graph" aria-haspopup="dialog">Auto</button></div>
+    <div id="graph"></div>
+  </section>
+  <script src="history.js"></script>
+  <script src="splitter.js"></script>
+  <script src="git-menu.js"></script>
+  <script src="commit-menu.js"></script>
+  <script src="panel.js"></script>
+  <script src="graph-tools.js"></script>
+</body>
+</html>

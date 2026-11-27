@@ -1,0 +1,33 @@
+.history-head > .glyph-graph { display:none; }
+.history-head { gap:5px; padding:0 6px; min-height:28px; }
+#graph-toggle,#graph-filter { display:inline-flex; align-items:center; gap:4px; height:24px; padding:2px 4px; background:transparent; color:var(--panel-fg); }
+#graph-toggle { font-weight:600; }
+#graph-toggle .glyph { transform:rotate(90deg); width:12px; }
+#graph-toggle[aria-expanded=false] .glyph { transform:none; }
+#graph-filter { max-width:38%; font-size:11px; color:var(--panel-muted); }
+#graph-filter span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#graph-toggle:hover,#graph-filter:hover { background:var(--panel-hover); }
+#history-repo { margin-left:0; min-width:0; max-width:38%; }
+#repos { flex: 0 0 var(--expanded-repos-height, 55%); }
+.graph-collapsed #repos { flex-basis: var(--collapsed-repos-height); }
+.graph-collapsed #splitter { pointer-events: none; }
+.graph-collapsed #splitter::after { opacity: 0; }
+.graph-moving #repos { transition: flex-basis 290ms cubic-bezier(.32, 0, .16, 1); }
+#graph-toggle .glyph { transition: transform 240ms cubic-bezier(.32, 0, .16, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .graph-moving #repos, #graph-toggle .glyph { transition: none; }
+}
+.graph-picker { box-sizing:border-box; width:calc(100% - 12px); max-width:480px; margin:8px auto auto; padding:6px; color:var(--panel-fg); background:var(--scm-popover,var(--panel-surface)); border:1px solid var(--panel-border); border-radius:7px; box-shadow:0 8px 28px #0005; }
+.graph-picker::backdrop { background:transparent; }
+.graph-picker-head { display:flex; gap:5px; }
+.graph-picker-head input { width:100%; height:30px; padding:4px 7px; }
+.apply-refs { background:#0078d4; color:white; padding:0 9px; }
+.apply-refs:disabled { opacity:.5; }
+.graph-ref-list { margin-top:5px; max-height:min(60vh,370px); overflow:auto; }
+.graph-reference { display:flex; align-items:center; gap:6px; min-height:25px; padding:1px 3px; cursor:pointer; }
+.graph-reference:hover,.graph-reference:focus-within { background:var(--panel-hover); }
+.graph-reference input { width:13px; height:13px; margin:0; accent-color:#0078d4; }
+.ref-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.graph-reference small { flex:none; margin-left:auto; color:var(--panel-muted); font:10px ui-monospace,monospace; }
+
+.error { color: var(--scm-fg); }

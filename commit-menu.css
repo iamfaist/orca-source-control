@@ -1,0 +1,10 @@
+.commit-author { flex:none; max-width:85px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--panel-muted); font-size:11px; }
+.commit-context { width:min(230px, calc(100vw - 12px)); max-height:min(440px, 80vh); }
+.commit-dialog { width:min(520px, calc(100vw - 24px)); max-height:80vh; padding:16px; border:1px solid var(--panel-border); border-radius:7px; background:var(--panel-surface); color:var(--panel-fg); }
+.commit-dialog::backdrop { background:#0008; }
+.commit-dialog h3 { margin:0 0 12px; font-size:13px; }
+.commit-dialog pre { max-height:55vh; overflow:auto; white-space:pre; font:11px/1.5 ui-monospace,monospace; }
+.commit-dialog input, .commit-dialog select { display:block; width:100%; margin-bottom:12px; padding:7px; color:var(--panel-fg); background:var(--panel-bg); border:1px solid var(--panel-border); border-radius:4px; }
+.commit-dialog button { margin:4px; padding:6px 10px; background:var(--panel-hover); color:var(--panel-fg); border-radius:4px; }
+.commit-dialog textarea { display:block; width:100%; min-height:90px; margin-bottom:12px; padding:8px; background:var(--panel-bg); color:var(--panel-fg); border:1px solid var(--panel-border); }
+.graph-section-label { padding:4px 10px 2px 28px; color:var(--panel-muted); font-size:11px; }

@@ -1,0 +1,15 @@
+{
+  "manifestVersion": 2,
+  "id": "source-control",
+  "name": "Source Control",
+  "version": "0.3.3",
+  "description": "Stage changes, commit, switch branches and browse Git history across repositories in the focused workspace.",
+  "engines": { "orca": ">=1.4.248" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "capabilities": [{ "kind": "workspace:read" }, { "kind": "workspace:write" }],
+  "contributes": {
+    "panels": [{ "id": "source-control", "title": "Source Control", "icon": "branch", "entry": "panel.html", "ui": "html" }]
+  }
+}

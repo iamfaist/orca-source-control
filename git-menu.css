@@ -1,0 +1,64 @@
+.git-menu-layer { position: fixed; z-index: 10000; inset: 0; font: 12px/1.4 var(--orca-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); color: var(--scm-fg, var(--orca-foreground, #e6e6e6)); }
+.git-menu-backdrop { position: absolute; inset: 0; background: transparent; }
+.git-menu {
+  position: absolute;
+  width: min(228px, calc(100vw - 16px));
+  max-height: min(420px, calc(100vh - 16px));
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--orca-border, #343840);
+  border-radius: var(--orca-radius, 7px);
+  background: var(--orca-popover, #25262a);
+  box-shadow: 0 8px 28px #0007, 0 1px 3px #0005;
+  scrollbar-width: thin;
+}
+.git-menu-title { padding: 7px 9px 6px; color: var(--orca-muted-foreground, #a0a4ad); font-size: 11px; font-weight: 600; }
+.git-menu-item {
+  display: flex;
+  width: 100%;
+  min-height: 29px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.git-menu-item:hover:not(:disabled), .git-menu-item:focus-visible { outline: none; background: var(--orca-accent, #34363b); color: var(--orca-accent-foreground, inherit); }
+.git-menu-item:disabled { opacity: .42; cursor: default; }
+.git-menu-item.has-submenu::after { content: "›"; margin-left: auto; color: var(--orca-muted-foreground, #a0a4ad); font-size: 16px; }
+.git-menu-separator { height: 1px; margin: 4px 5px; background: var(--orca-border, #343840); }
+.git-dialog form { display: grid; gap: 9px; padding: 4px 8px 8px; }
+.git-dialog label { display: grid; gap: 4px; color: var(--orca-muted-foreground, #a0a4ad); font-size: 11px; }
+.git-dialog input, .git-dialog textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--orca-input, var(--orca-border, #343840));
+  border-radius: var(--orca-radius, 5px);
+  background: var(--orca-background, #191a1e);
+  color: var(--orca-foreground, #e6e6e6);
+  font: inherit;
+}
+.git-dialog input:focus, .git-dialog textarea:focus { outline: 2px solid var(--orca-ring, #65aaf4); outline-offset: -1px; }
+.git-dialog textarea { min-height: 60px; resize: vertical; }
+.git-dialog-actions { display: flex; justify-content: flex-end; gap: 6px; padding-top: 3px; }
+.git-dialog-cancel, .git-dialog-submit {
+  min-height: 27px;
+  padding: 4px 9px;
+  border: 1px solid var(--orca-border, #343840);
+  border-radius: var(--orca-radius, 5px);
+  background: var(--orca-card, #282a30);
+  color: var(--orca-foreground, #e6e6e6);
+  font: inherit;
+  cursor: pointer;
+}
+.git-dialog-submit { border-color: var(--orca-primary, #397fc2); background: var(--orca-primary, #397fc2); color: var(--orca-primary-foreground, white); }
+.git-dialog-cancel:hover, .git-dialog-submit:hover { filter: brightness(1.1); }
+.git-menu-output { max-height: 45vh; overflow: auto; margin: 0 0 8px; padding: 8px; border-radius: 4px; background: var(--orca-background, #191a1e); white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.5 var(--orca-font-mono, ui-monospace, monospace); }
+.git-menu-layer[popover] { position:fixed; inset:0; margin:0; padding:0; width:100%; height:100%; max-width:none; max-height:none; border:0; background:transparent; }
