@@ -9,7 +9,7 @@ Work with all the Git repositories in your Orca workspace from one sidebar. Expa
 In **Settings → Plugins → Add plugin → From a Git URL**, paste:
 
 ```text
-https://github.com/iamfaist/orca-source-control#v0.3.5
+https://github.com/iamfaist/orca-source-control#v0.3.6
 ```
 
 Review the requested access, enable the plugin, and open the branch icon in the sidebar. Requires **Orca 1.4.248 or later** and Git on Orca’s PATH.
@@ -18,7 +18,7 @@ Review the requested access, enable the plugin, and open the branch icon in the 
 <summary>Install with the Orca CLI</summary>
 
 ```sh
-orca plugin install iamfaist/orca-source-control@v0.3.5 --json
+orca plugin install iamfaist/orca-source-control@v0.3.6 --json
 ```
 
 Review the access Orca displays and run the approval command it returns. Then run `orca plugin open iamfaist.source-control --panel source-control`.
@@ -27,7 +27,7 @@ Review the access Orca displays and run the approval command it returns. Then ru
 
 ## Working with changes
 
-Use **+** and **−** to stage and unstage individual files. Select a working file to open it in Orca’s editor, or select a staged file to see its indexed revision. **Commit** uses the staged changes. When only unstaged changes exist, it asks before staging everything.
+Use **+** and **−** to stage and unstage individual files. Click a file to see its added and removed lines in the **Git Changes** editor tab. Further clicks reuse that tab across repositories. Working changes compare the file to the index, and staged changes compare the index to HEAD. Use **Open file** or **Open revision** when you want the full file in a separate tab. **Commit** uses the staged changes. When only unstaged changes exist, it asks before staging everything.
 
 The branch name opens the checkout picker. **↓** and **↑** show how many commits the branch is behind or ahead of its last fetched upstream. Use them to pull or push. The repository’s **…** menu also includes fetch, branches, remotes, stashes, tags and Git output.
 
@@ -35,7 +35,7 @@ The branch name opens the checkout picker. **↓** and **↑** show how many com
 
 ## Exploring history
 
-Click a commit to expand its changed files. Select a file to open that revision in an editor tab. Deleted files open at their last available version, and merge commits show changes against their first parent. Right-click a commit for comparison, checkout, cherry-pick, branch and tag actions.
+Click a commit to expand its changed files. Select a file to see its patch in the same **Git Changes** tab. Deleted lines stay visible, and merge commits show changes against their first parent. Right-click a commit for comparison, checkout, cherry-pick, branch and tag actions.
 
 <img src="images/history.png" alt="A merge graph with a commit expanded to reveal two changed files" width="672">
 

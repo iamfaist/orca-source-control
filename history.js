@@ -171,7 +171,7 @@
             button.title = 'Open in editor · ' + button.title;
             button.setAttribute('aria-label', 'Open ' + file.path + ' at ' + commit.shortHash);
             button.append(fileIcon(file.path), fileName, directory, status);
-            button.onclick = () => run(() => options.request('openCommitFile', {
+            button.onclick = () => run(() => options.request('preview', {
               repo: options.repo, hash: commit.hash, path: file.path
             }));
             files.append(button);

@@ -11,7 +11,7 @@ async function ownedDirectory(directory) {
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('The editor cache path is unavailable.');
 }
 
-async function snapshotPath(root, repositories, repo, filePath, snapshot) {
+async function cacheDirectory(root, repositories) {
   const marker = join(root, '.git');
   let internalGit = false;
   try { internalGit = (await lstat(marker)).isDirectory(); }
@@ -32,6 +32,11 @@ async function snapshotPath(root, repositories, repo, filePath, snapshot) {
     else if (await readFile(owner, 'utf8') !== ownerText) throw new Error('The editor cache folder belongs to another application.');
     if (repositories.has(root)) await git.excludeEditorCache(root);
   }
+  return directory;
+}
+
+async function snapshotPath(root, repositories, repo, filePath, snapshot) {
+  let directory = await cacheDirectory(root, repositories);
   const key = createHash('sha256').update(repo).update('\0').update(filePath).update('\0').update(snapshot.content).digest('hex');
   directory = join(directory, key.slice(0, 24));
   await ownedDirectory(directory);
@@ -57,8 +62,29 @@ export default function activate(orca) {
   let currentRoot
   let repositories = new Set()
   const busy = new Set()
+  const previewFiles = new Map()
+  const previews = new Map()
+  let lastClick = 0
+
+  async function previewFile(root, id) {
+    const directory = await cacheDirectory(root, repositories)
+    const file = join(directory, 'Git Changes.orcagitdiff')
+    try {
+      await writeFile(file, id, {flag:'wx', mode:0o444})
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error
+      const info = await lstat(file)
+      if (!info.isFile() || info.size !== id.length || await readFile(file, 'utf8') !== id) {
+        throw new Error('The Git Changes preview file has been replaced.')
+      }
+    }
+    return relative(root, file)
+  }
+  orca.panels.handle('preview.read', ({id}) => previews.get(id) || null)
+
 
   orca.panels.handle('scm', async (input) => {
+    const click = input.action === 'preview' ? ++lastClick : 0
     const context = await orca.host.call('workspace.readContext')
     if (!context?.workspaceId) throw new Error('Open a workspace to view its repositories.')
     const { workspaces } = await orca.host.call('workspace.list')
@@ -102,6 +128,21 @@ export default function activate(orca) {
     if (mutation) busy.add(repo);
     try {
     switch (input.action) {
+      case 'preview': {
+        const patch = input.hash ? await git.commitDiff(repo, input.hash, input.path) : await git.diff(repo, input.path, input.staged === true)
+        if (click !== lastClick) return false
+        const id = createHash('sha256').update(root).digest('hex')
+        if (!previewFiles.has(id)) {
+          previewFiles.set(id, previewFile(root, id).finally(() => previewFiles.delete(id)))
+        }
+        const file = await previewFiles.get(id)
+        if (click !== lastClick) return false
+        const preview = { repo, path:input.path, hash:input.hash || '', staged:input.staged === true, patch }
+        previews.set(id, preview)
+        orca.panels.post('preview.changed', {id})
+        await orca.host.call('editor.open', {workspaceId:context.workspaceId, path:file})
+        return true
+      }
       case 'openFile': return openSnapshot(await git.editorFile(repo, input.path, input.staged === true))
       case 'openCommitFile': return openSnapshot(await git.commitEditorFile(repo, input.hash, input.path))
       case 'addRemote': return (await ops.addRemote(repo, input.name, input.url)) || true

@@ -17,7 +17,7 @@ test('rejects remote workspace paths before running Git on the local host', asyn
   }
 })
 
-test('opens original and read-only historical files through Orca editor', async () => {
+test('reuses one highlighted preview and opens full files on explicit request', async () => {
   const {mkdtemp, readFile, rm, writeFile, stat, realpath} = await import('node:fs/promises')
   const {tmpdir} = await import('node:os')
   const {join} = await import('node:path')
@@ -25,7 +25,9 @@ test('opens original and read-only historical files through Orca editor', async 
   const root = await realpath(await mkdtemp(join(tmpdir(), 'scm-editor-')))
   let activeRoot = root
   const calls = []
-  let request
+  const handlers = new Map()
+  const request = input => handlers.get('scm')(input)
+  const events = []
   const orca = {
     host: {call: async (method, input) => {
       if (method === 'workspace.readContext') return {workspaceId: 'test'}
@@ -33,7 +35,7 @@ test('opens original and read-only historical files through Orca editor', async 
       calls.push({method, input})
       return {opened: true}
     }},
-    panels: {handle: (_name, handler) => {request = handler}}
+    panels: {handle: (name, handler) => handlers.set(name, handler), post:(name, payload) => events.push({name,payload})}
   }
   try {
     const git = (...args) => execFileSync('git', args, {cwd:root, stdio:'pipe'})
@@ -46,6 +48,22 @@ test('opens original and read-only historical files through Orca editor', async 
     await writeFile(join(root,'test.txt'), 'working\n')
     main.default(orca)
     await request({action:'discover'})
+    await request({action:'preview', repo:root, path:'test.txt'})
+    const previewCall = calls.pop()
+    const marker = await readFile(join(root,previewCall.input.path),'utf8')
+    assert.equal(events.pop().payload.id, marker)
+    const current = () => handlers.get('preview.read')({id:marker})
+    assert.match(current().patch, /-original\n\+working/)
+    await writeFile(join(root,'second.txt'), 'staged addition\n')
+    git('add','second.txt')
+    await request({action:'preview', repo:root, path:'second.txt', staged:true})
+    assert.deepEqual(calls.pop(),previewCall)
+    assert.equal(current().path, 'second.txt')
+    assert.match(current().patch, /\+staged addition/)
+    await request({action:'preview', repo:root, path:'test.txt', hash})
+    assert.deepEqual(calls.pop(),previewCall)
+    assert.equal(current().hash, hash)
+    assert.match(current().patch, /\+original/)
     await request({action:'openFile', repo:root, path:'test.txt'})
     assert.deepEqual(calls.pop(), {method:'editor.open', input:{workspaceId:'test',path:'test.txt'}})
     await request({action:'openCommitFile', repo:root, hash, path:'test.txt'})

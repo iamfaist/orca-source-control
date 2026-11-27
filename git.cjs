@@ -252,9 +252,52 @@ async function publish(repo) {
   return networkRun(repo, ['push', '--no-force', '--no-mirror', '--no-follow-tags', '--set-upstream', '--porcelain', '--no-recurse-submodules', '--', state.remotes[0], 'refs/heads/' + state.branch + ':refs/heads/' + state.branch]);
 }
 
+async function boundedDiff(repo, args, acceptDifferences = false) {
+  let output;
+  let truncated = false;
+  try {
+    output = await run(repo, args, { maxBuffer: 1024 * 1024 });
+  } catch (error) {
+    if (acceptDifferences && error.code === 1) {
+      // `git diff --no-index` returns 1 when it finds differences.
+      output = error.stdout || '';
+    } else if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
+      output = error.stdout || '';
+      truncated = true;
+    } else {
+      throw error;
+    }
+  }
+  if (truncated || output.length > maxDiffCharacters) {
+    return output.slice(0, maxDiffCharacters) + '\n[Diff truncated]';
+  }
+  return output;
+}
+
 async function diff(repo, filePath, staged = false) {
   const spec = pathspec(repo, filePath);
-  let output = await run(repo, ['diff', ...(staged ? ['--cached'] : []), '--', spec]);
+  const options = ['--no-ext-diff', '--no-textconv', '--no-color', '--find-renames'];
+  let output = await boundedDiff(repo, ['diff', ...options, ...(staged ? ['--cached'] : []), '--', spec]);
+  if (staged && /\n(?:new file mode|deleted file mode) /m.test(output)) {
+    const changes = await run(repo, ['diff', '--cached', '--find-renames', '--name-status', '-z', '--']);
+    const fields = changes.split('\0');
+    let rename;
+    for (let index = 0; index < fields.length && fields[index];) {
+      const code = fields[index++];
+      const oldPath = fields[index++];
+      if (!code.startsWith('R') && !code.startsWith('C')) continue;
+      const newPath = fields[index++];
+      if (oldPath === filePath || newPath === filePath) {
+        rename = [oldPath, newPath];
+        break;
+      }
+    }
+    if (rename) {
+      output = await boundedDiff(repo, [
+        'diff', ...options, '--cached', '--', ...rename.map(name => ':(literal)' + name),
+      ]);
+    }
+  }
   if (!output && !staged) {
     const literalPath = spec.slice(':(literal)'.length);
     const untracked = await run(repo, ['ls-files', '--others', '--exclude-standard', '-z', '--', spec]);
@@ -264,13 +307,13 @@ async function diff(repo, filePath, staged = false) {
     if (!attributes.isFile() && !attributes.isSymbolicLink()) return 'No file preview available.';
     if (attributes.size > maxDiffCharacters) return 'File is too large for a diff preview.';
     try {
-      output = await run(repo, ['diff', '--no-index', '--', '/dev/null', path.resolve(repo, literalPath)]);
+      output = await boundedDiff(repo, ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-index', '--', '/dev/null', literalPath], true);
     } catch (error) {
-      if (error.code !== 1) throw error;
-      output = error.stdout || '';
+      if (error.code !== 'ENOENT') throw error;
+      return 'File is no longer available for preview.';
     }
   }
-  return output.length > maxDiffCharacters ? `${output.slice(0, maxDiffCharacters)}\n[Diff truncated]` : output;
+  return output;
 }
 
 async function history(repo, revisions) {
@@ -339,21 +382,9 @@ async function commitDiff(repo, hash, filePath) {
   if (!file) throw new Error('This file is not part of the selected commit.');
   const specs = [file.oldPath, file.path].filter(Boolean).map(name => ':(literal)' + name);
   const args = comparison.parent
-    ? ['diff', '--no-ext-diff', '--no-textconv', '--find-renames', comparison.parent, comparison.hash, '--', ...specs]
-    : ['show', '--format=', '--no-ext-diff', '--no-textconv', '--find-renames', comparison.hash, '--', ...specs];
-  let output;
-  let truncated = false;
-  try {
-    output = await run(repo, args, { maxBuffer: 512_000 });
-  } catch (error) {
-    if (error.code !== 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') throw error;
-    output = error.stdout || '';
-    truncated = true;
-  }
-  if (truncated || output.length > maxDiffCharacters) {
-    return output.slice(0, maxDiffCharacters) + '\n[Diff truncated]';
-  }
-  return output;
+    ? ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--find-renames', comparison.parent, comparison.hash, '--', ...specs]
+    : ['show', '--format=', '--no-ext-diff', '--no-textconv', '--no-color', '--find-renames', comparison.hash, '--', ...specs];
+  return boundedDiff(repo, args);
 }
 
 async function revisionFile(repo, revision, filePath) {

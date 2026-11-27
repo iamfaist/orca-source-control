@@ -447,7 +447,7 @@ function renderBody(view, status, branches) {
       const base = basename(file.path);
       row.dataset.code = file.code;
       name.append(fileIcon(file.path), element('span', 'basename', base), element('span', 'dirname', file.path.slice(0, -(base.length + 1))));
-      name.onclick = () => run(() => request('openFile', {repo, path: file.path, staged}));
+      name.onclick = () => run(() => request('preview', {repo, path: file.path, staged}));
       const code = element('span', 'code', file.code);
       code.dataset.code = file.code;
       const action = element('button', 'file-action');

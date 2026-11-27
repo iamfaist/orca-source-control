@@ -63,6 +63,59 @@ test('treats wildcard filenames literally and renders untracked diffs', async t 
   assert.deepEqual((await git.status(repo)).staged.map(item => item.path), ['*.txt']);
 });
 
+test('working and staged previews describe additions and deletions', async t => {
+  const {repo, run} = await fixture(t);
+  await fs.writeFile(path.join(repo, 'new file.txt'), 'untracked line\n');
+  const untracked = await git.diff(repo, 'new file.txt');
+  assert.match(untracked, /^diff --git a\/new file\.txt b\/new file\.txt/m);
+  assert.match(untracked, /^\+untracked line$/m);
+
+  await fs.unlink(path.join(repo, 'file.txt'));
+  assert.match(await git.diff(repo, 'file.txt'), /^-initial$/m);
+  await git.stage(repo, 'file.txt');
+  assert.match(await git.diff(repo, 'file.txt', true), /^-initial$/m);
+
+  await fs.writeFile(path.join(repo, 'added.txt'), 'indexed line\n');
+  await git.stage(repo, 'added.txt');
+  const stagedAddition = await git.diff(repo, 'added.txt', true);
+  assert.match(stagedAddition, /^\+indexed line$/m);
+  assert.doesNotMatch(stagedAddition, /Diff truncated/);
+});
+
+test('bounds untracked file previews before exceeding the child output buffer', async t => {
+  const {repo} = await fixture(t);
+  const filePath = path.join(repo, 'large.txt');
+  await fs.writeFile(filePath, 'x\n'.repeat(50_000));
+  const preview = await git.diff(repo, 'large.txt');
+  assert.ok(preview.length < 129_000);
+  assert.match(preview, /Diff truncated/);
+  assert.match(preview, /^\+x$/m);
+});
+
+test('commit previews preserve rename and literal-path metadata', async t => {
+  const {repo, run} = await fixture(t);
+  run('mv', 'file.txt', 'renamed *.txt');
+  run('commit', '-qm', 'rename literal path');
+  const hash = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: repo, encoding: 'utf8'}).trim();
+  const files = await git.commitFiles(repo, hash);
+  assert.deepEqual(files, [{code: 'R', oldPath: 'file.txt', path: 'renamed *.txt'}]);
+  const patch = await git.commitDiff(repo, hash, 'renamed *.txt');
+  assert.match(patch, /rename from file\.txt/);
+  assert.match(patch, /rename to renamed \*\.txt/);
+});
+
+test('staged rename previews include both paths for either changed-file row', async t => {
+  const {repo, run} = await fixture(t);
+  const renamed = 'renamed *.txt';
+  run('mv', 'file.txt', renamed);
+  const destinationPreview = await git.diff(repo, renamed, true);
+  assert.match(destinationPreview, /rename from file\.txt/);
+  assert.match(destinationPreview, /rename to renamed \*\.txt/);
+  const sourcePreview = await git.diff(repo, 'file.txt', true);
+  assert.match(sourcePreview, /rename from file\.txt/);
+  assert.match(sourcePreview, /rename to renamed \*\.txt/);
+});
+
 test('handles unborn repositories and detached HEAD status', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-unborn-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));

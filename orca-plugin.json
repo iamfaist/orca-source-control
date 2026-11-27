@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "source-control",
   "name": "Source Control",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "cover": {
     "path": "images/cover.png",
     "alt": "Source Control for Orca with staged files, three repositories and a branching commit graph"
@@ -31,9 +31,19 @@
         "entry": "panel.html",
         "ui": "html"
       }
+    ],
+    "customEditors": [
+      {
+        "id": "git-changes",
+        "title": "Git Changes",
+        "extensions": [
+          ".orcagitdiff"
+        ],
+        "entry": "diff.html",
+        "priority": "default"
+      }
     ]
   },
-  "publisher": "iamfaist",
   "license": "MIT",
   "repository": "https://github.com/iamfaist/orca-source-control",
   "screenshots": [
