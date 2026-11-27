@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/schemas/plugins/orca-catalog.v2.schema.json",
+  "catalogVersion": 2,
+  "name": "Source Control for Orca",
+  "owner": "iamfaist",
+  "plugins": [
+    {
+      "id": "iamfaist.source-control",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/iamfaist/orca-source-control.git",
+        "ref": "v0.3.6"
+      },
+      "description": "Manage every Git repository in your workspace from one sidebar. Stage files, commit, switch branches, and pull or push. Follow merges in a resizable graph, filter by branch or tag, and open any changed file at its commit.",
+      "categories": [
+        "panels"
+      ],
+      "releases": [
+        {
+          "version": "0.3.6",
+          "commit": "d2e59cab6dfd5c40b9bc9d533b8145d4869196dc",
+          "contentHash": "c16603680294e8be240ecbef65d68d127234084c28bab7cec136b88fb7cc7660",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "Source Control",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Source Control"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Git Changes",
+              "detail": ".orcagitdiff"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write"
+          ],
+          "fileTypes": [
+            "orcagitdiff"
+          ],
+          "editorFileTypes": [
+            "orcagitdiff"
+          ],
+          "images": {
+            "cover": {
+              "path": "images/cover.png",
+              "alt": "Source Control for Orca with staged files, three repositories and a branching commit graph",
+              "sha256": "97e2a82a3da05e6619a5ed20fcd059a86fac878a7f7c4cbc2a1a372bc9dd79d4",
+              "width": 1200,
+              "height": 750
+            },
+            "screenshots": [
+              {
+                "path": "images/history.png",
+                "alt": "Three colored lanes trace two merges, with branch labels and a commit expanded to show its modified and added files.",
+                "sha256": "16c7626db80a48a78e1e7df5b9be5eacccdc73e5ae38c15bcad2a6eda8125684",
+                "width": 1344,
+                "height": 992
+              },
+              {
+                "path": "images/repositories.png",
+                "alt": "A repository with staged and working changes beside its menu of Git operations.",
+                "sha256": "660eede612a440a49f40744b3cc01bdd13f83374731c000f014119488c406c79",
+                "width": 1280,
+                "height": 1100
+              },
+              {
+                "path": "images/references.png",
+                "alt": "A picker for local branches, a remote branch and a tag above the history graph.",
+                "sha256": "c7db32372cb13dcf47054801d0018e08a35f9ebf49c963c5444526cf770fea20",
+                "width": 1280,
+                "height": 960
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
